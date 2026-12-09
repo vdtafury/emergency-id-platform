@@ -34,7 +34,7 @@ jobs:
           pip install -r services/backend/requirements.txt
       - name: Run Backend Unit Tests
         run: |
-          cd services/backend && pytest -q
+          cd services/backend && python -m pytest -q
 
   nlp-and-data-checks:
     runs-on: ubuntu-latest
