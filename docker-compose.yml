@@ -1,0 +1,123 @@
+services:
+  # ==========================================
+  # Platform Central Read Model & Audit DB
+  # ==========================================
+  db-platform:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eid_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eid_dev_password}
+      POSTGRES_DB: platform_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_platform:/var/lib/postgresql/data
+      - ./data/database/migrations/platform:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-eid_admin} -d platform_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # 4 Federated Institution Databases (Source of Truth)
+  # ==========================================
+  db-civil:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eid_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eid_dev_password}
+      POSTGRES_DB: civil_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_civil:/var/lib/postgresql/data
+      - ./data/database/migrations/institution:/docker-entrypoint-initdb.d:ro
+
+  db-hospital:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eid_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eid_dev_password}
+      POSTGRES_DB: hospital_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - pg_hospital:/var/lib/postgresql/data
+      - ./data/database/migrations/institution:/docker-entrypoint-initdb.d:ro
+
+  db-pharmacy:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eid_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eid_dev_password}
+      POSTGRES_DB: pharmacy_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - pg_pharmacy:/var/lib/postgresql/data
+      - ./data/database/migrations/institution:/docker-entrypoint-initdb.d:ro
+
+  db-insurance:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eid_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eid_dev_password}
+      POSTGRES_DB: insurance_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - pg_insurance:/var/lib/postgresql/data
+      - ./data/database/migrations/institution:/docker-entrypoint-initdb.d:ro
+
+  # ==========================================
+  # Cache & Event Broker (Redis + Apache Kafka KRaft)
+  # ==========================================
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+
+  kafka:
+    image: apache/kafka:3.8.0
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+  # ==========================================
+  # Application Services (Modular Monolith + AI)
+  # ==========================================
+  backend:
+    build: ./services/backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    depends_on:
+      db-platform:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  ai-ml:
+    build: ./services/ai-ml
+    ports:
+      - "8001:8001"
+
+volumes:
+  pg_platform:
+  pg_civil:
+  pg_hospital:
+  pg_pharmacy:
+  pg_insurance:

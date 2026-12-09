@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emergency-id.local/schemas/event-envelope.schema.json",
+  "title": "Federated Domain Event Envelope",
+  "description": "Standard event format published via Transactional Outbox (SRS/SAD Section 8.4)",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "citizen_ref",
+    "source_institution_id",
+    "source_record_id",
+    "record_version",
+    "occurred_at",
+    "verification_status",
+    "payload"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1 },
+    "event_type": { "type": "string", "minLength": 1 },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "citizen_ref": { "type": "string", "minLength": 1 },
+    "source_institution_id": { "type": "string", "minLength": 1 },
+    "source_record_id": { "type": "string", "minLength": 1 },
+    "record_version": { "type": "integer", "minimum": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "verification_status": {
+      "type": "string",
+      "enum": ["VERIFIED", "SELF_REPORTED", "PENDING_REVIEW", "CONFLICTED"]
+    },
+    "payload": { "type": "object" }
+  },
+  "additionalProperties": false
+}

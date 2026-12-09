@@ -1,0 +1,187 @@
+openapi: 3.1.0
+info:
+  title: Digital Emergency Identity & Distributed Citizen Data Platform — Gateway API
+  version: 0.1.0
+  description: >
+    Platform API Gateway contract (SRS/SAD v3.0, Section 14.1).
+    Enforces Zero-Trust authentication, ABAC authorization, rate limiting, and full auditability.
+servers:
+  - url: http://localhost:8000
+    description: Local Docker Compose Gateway
+paths:
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        "200":
+          description: Healthy
+  /auth/register:
+    post:
+      summary: Register citizen or institution staff account
+      responses:
+        "201":
+          description: Account created
+  /auth/login:
+    post:
+      summary: Authenticate and receive short-lived access + refresh tokens
+      responses:
+        "200":
+          description: Authenticated
+  /auth/2fa/verify:
+    post:
+      summary: Verify second factor for staff / high-privilege access
+      responses:
+        "200":
+          description: Verified
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      responses:
+        "200":
+          description: Refreshed
+  /me/profile:
+    get:
+      summary: Citizen views their own aggregated profile
+      responses:
+        "200":
+          description: Citizen profile
+    put:
+      summary: Citizen updates self-managed emergency contacts/preferences
+      responses:
+        "200":
+          description: Updated
+  /me/consents:
+    get:
+      summary: List citizen consent policies
+      responses:
+        "200":
+          description: Consent list
+    put:
+      summary: Update consent rules (Law 151/2020 compliance)
+      responses:
+        "200":
+          description: Consents updated
+  /me/audit:
+    get:
+      summary: Citizen views full access audit trail (including failed & break-glass attempts)
+      responses:
+        "200":
+          description: Audit records
+  /me/cards:
+    post:
+      summary: Provision and bind a new NFC card opaque token
+      responses:
+        "201":
+          description: Card linked
+  /me/cards/{id}/revoke:
+    post:
+      summary: Immediately revoke a lost/stolen NFC card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Card revoked
+  /e/{token}:
+    get:
+      summary: Emergency NFC scan endpoint (Level 0 public or Level 1 verified responder)
+      description: >
+        Returns uniform 404/generic error for both non-existent and revoked tokens to prevent enumeration.
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Filtered emergency view with freshness metadata
+        "404":
+          description: Uniform card-unavailable response
+  /e/{token}/break-glass:
+    post:
+      summary: Level 2 Break-glass emergency access (reason + time-boxed session + citizen alert)
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Time-boxed extended emergency profile
+  /citizens/{ref}/profile:
+    get:
+      summary: Purpose-scoped federated profile query (ABAC + partial availability)
+      parameters:
+        - name: ref
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: purpose
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [emergency_care, hospital_treatment, pharmacy_dispense, insurance_check, civil_service]
+      responses:
+        "200":
+          description: Aggregated partial-availability response with per-source status
+  /ai/suggest:
+    post:
+      summary: Request AI/NLP medication normalization or drug-allergy interaction suggestion
+      responses:
+        "200":
+          description: Ranked suggestions with confidence score (human-in-the-loop required)
+  /ai/suggestions/{id}/accept:
+    post:
+      summary: Record human acceptance of an AI suggestion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Accepted
+  /ai/suggestions/{id}/reject:
+    post:
+      summary: Record human rejection of an AI suggestion (fed to MLOps drift monitor)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Rejected
+  /devices/register:
+    post:
+      summary: Register authorized responder device or ESP32/PN532 reader
+      responses:
+        "201":
+          description: Device registered
+  /devices/{id}/revoke:
+    post:
+      summary: Revoke compromised device
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Device revoked
+  /readers/scan:
+    post:
+      summary: Receive signed scan event from dedicated NFC hardware reader
+      responses:
+        "200":
+          description: Scan processed

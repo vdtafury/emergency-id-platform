@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://emergency-id.local/schemas/allergy-updated.schema.json",
+  "title": "AllergyUpdated Payload",
+  "type": "object",
+  "required": ["allergen", "severity"],
+  "properties": {
+    "allergen": { "type": "string", "minLength": 1 },
+    "severity": { "type": "string", "enum": ["LOW", "MODERATE", "HIGH", "LIFE_THREATENING"] },
+    "reaction": { "type": "string" },
+    "active": { "type": "boolean", "default": true }
+  },
+  "additionalProperties": false
+}

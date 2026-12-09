@@ -1,0 +1,46 @@
+# Track 04 (Cybersecurity): ABAC Authorization Matrix (SRS/SAD Section 11.3)
+version: 1
+default_effect: deny
+
+rules:
+  - role: public
+    purpose: card_return
+    access_level: 0
+    allowed_fields: [first_name, emergency_contact]
+
+  - role: paramedic
+    purpose: emergency_care
+    access_level: 1
+    require_verified_device: true
+    allowed_fields: [blood_type, allergies, chronic_conditions, current_medications, emergency_contact]
+
+  - role: doctor
+    purpose: hospital_treatment
+    access_level: 1
+    require_verified_device: true
+    allowed_fields: [blood_type, allergies, chronic_conditions, current_medications, medical_history, lab_results]
+
+  - role: doctor
+    purpose: emergency_break_glass
+    access_level: 2
+    require_verified_device: true
+    require_written_reason: true
+    session_ttl_seconds: 900
+    notify_citizen: true
+    allowed_fields: ["*"]
+
+  - role: pharmacist
+    purpose: pharmacy_dispense
+    access_level: 1
+    require_verified_device: true
+    allowed_fields: [allergies, prescriptions, current_medications]
+
+  - role: insurance_officer
+    purpose: insurance_check
+    access_level: 1
+    allowed_fields: [insurance_status, coverage_tier]
+
+  - role: civil_officer
+    purpose: civil_service
+    access_level: 1
+    allowed_fields: [civil_identity_authorized_fields]

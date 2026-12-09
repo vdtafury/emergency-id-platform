@@ -1,0 +1,51 @@
+name: CI — Phase 0 Quality Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate Event JSON Schemas
+        run: |
+          python3 -c "import json, glob; [json.load(open(f)) for f in glob.glob('contracts/events/*.json')]; print('All event schemas are valid JSON')"
+      - name: Validate OpenAPI YAML Syntax
+        run: |
+          pip install pyyaml
+          python3 -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('contracts/openapi/*.yaml')]; print('All OpenAPI specs are valid YAML')"
+
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Backend Dependencies
+        run: |
+          pip install -r services/backend/requirements.txt
+      - name: Run Backend Unit Tests
+        run: |
+          cd services/backend && pytest -q
+
+  nlp-and-data-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test Synthetic Data Generator
+        run: |
+          python3 data/engineering/generator.py --count 10 --out /tmp/test_citizens.json
+      - name: Test Arabic NLP Normalizer
+        run: |
+          python3 -c "from services.nlp.src.normalizer import normalize_arabic; assert normalize_arabic('بَنَادُول إكسترا') == 'بنادول اكسترا'"

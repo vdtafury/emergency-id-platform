@@ -1,0 +1,33 @@
+openapi: 3.1.0
+info:
+  title: Federated Institution Adapter API Contract
+  version: 0.1.0
+  description: >
+    Standard contract implemented by every participating institution adapter
+    (Civil Registry, Hospital, Pharmacy, Insurance, and Mock Adapters — SRS/SAD Section 14.2).
+paths:
+  /records:
+    get:
+      summary: Fetch citizen records strictly within an ABAC-authorized scope
+      parameters:
+        - name: citizen_ref
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: scope
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Scoped source-of-truth records with version and provenance metadata
+        "403":
+          description: Scope not authorized or invalid platform signature
+  /health:
+    get:
+      summary: Adapter liveness check
+      responses:
+        "200":
+          description: Healthy
