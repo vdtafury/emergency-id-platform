@@ -1,0 +1,51 @@
+{
+  "dataset_version": "v0",
+  "generator_version": "0.1.0",
+  "seed": 42,
+  "n_citizens": 300,
+  "reference_now": "2026-11-16T10:00:00Z",
+  "synthetic": true,
+  "row_counts": {
+    "civil": 300,
+    "h_pat": 234,
+    "h_alg": 37,
+    "h_con": 83,
+    "pharm": 188,
+    "ins": 263,
+    "events": 1323,
+    "issues": 57,
+    "drug_truth": 188,
+    "cindex": 300
+  },
+  "injected_issue_counts": {
+    "IMPOSSIBLE_DATE": 7,
+    "MISSING_BLOOD_TYPE": 7,
+    "STALE_ALLERGY": 2,
+    "DUPLICATE_RECORD": 6,
+    "ALLERGY_DISPENSING_CONFLICT": 5,
+    "STALE_VERSION_EVENT": 7,
+    "DUPLICATE_EVENT": 13,
+    "BAD_SCHEMA_EVENT": 10
+  },
+  "event_type_counts": {
+    "AllergyUpdated": 59,
+    "ConditionUpdated": 83,
+    "BloodTypeRecorded": 242,
+    "CoverageUpdated": 446,
+    "IdentityRegistered": 302,
+    "MedicationDispensed": 191
+  },
+  "sha256": {
+    "civil_registry/citizens.csv": "32dd99bc9600af568dafac773db3146ec75c25dd6a44365958b6711b79102c52",
+    "events/events_arrival_order.jsonl": "45470d59606561ee850c777a0dcc2a28cb240c014b6c639dc549f718d807d032",
+    "ground_truth/citizen_index.csv": "5ad614e45eeb133bf35be9fa16f9c24ca9d9a49a59de2a0450ab5e3bea3c1312",
+    "ground_truth/drug_normalization.csv": "a5a52a98e60d1b149f365ffc22d00efb63a44abccc3fc827358929be221a02b4",
+    "ground_truth/injected_issues.csv": "d3b43981e1c0472f155b01d5d24440e97c63e301974685be1654daecc60d3a31",
+    "hospital/allergies.csv": "663b3540ef5ab5f549eccd671bc71a69a50df7b00a9e0257bad45055669ece92",
+    "hospital/conditions.csv": "5a520c43f75ba7f9143e1e8f219d53e9beb7fae9e0a763e2a9bf5a63b756d4eb",
+    "hospital/patients.csv": "65a5a48355f842969ed06c86895f089aa96ed2ecba2c69fa35f5c756853d6b83",
+    "insurance/members.csv": "b7bdb6d07e10b8ed318ff59d898fbdaf4d8c8dc4f00dfa7b08052de4daf7a2cf",
+    "pharmacy/dispensing.csv": "d78e4eefd560445c6fbaf775ea4c194e25ffee7e28354d2044892b29732375e3",
+    "DATA_CARD.md": "61d06692d47c153075c759fcb70e9f894d08d863843448c61d52d4101d6fb666"
+  }
+}
