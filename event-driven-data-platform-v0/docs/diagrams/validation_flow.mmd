@@ -1,0 +1,23 @@
+flowchart TD
+    Start([Start validation]) --> Load["Load schema and dataset files"]
+    Load --> Parse["Read JSONL line by line"]
+    Parse --> Parsed{"Line is valid JSON object?"}
+    Parsed -- No --> ParseError["Record line-numbered parse error"]
+    Parsed -- Yes --> Schema["Validate against event schema"]
+    Schema --> Valid{"Schema valid?"}
+    Valid -- No --> Invalid["Count as invalid; keep out of consumer"]
+    Valid -- Yes --> Duplicate{"event_id already seen?"}
+    Duplicate -- Yes --> Ignore["Ignore repeated delivery"]
+    Duplicate -- No --> Version{"Version newer than stored version?"}
+    Version -- No --> Stale["Reject stale/equal version"]
+    Version -- Yes --> Apply["Accept in consumer simulation"]
+    ParseError --> More{"More input lines?"}
+    Invalid --> More
+    Ignore --> More
+    Stale --> More
+    Apply --> More
+    More -- Yes --> Parse
+    More -- No --> Checks["Run dataset integrity checks"]
+    Checks --> Result{"All checks passed and no parse errors?"}
+    Result -- Yes --> Pass([Exit 0])
+    Result -- No --> Fail([Exit 1])

@@ -1,0 +1,11 @@
+flowchart LR
+    CR["Civil registry"] --> A["Institution adapters"]
+    H["Hospital"] --> A
+    P["Pharmacy"] --> A
+    I["Insurance"] --> A
+    A --> C["Shared event contract"]
+    C --> V["Schema validation"]
+    V --> J["Arrival-ordered JSONL"]
+    J --> D["Consumer: dedupe + version check"]
+    G["Ground-truth issue catalog"] -. "expected test cases" .-> V
+    G -. "expected test cases" .-> D
